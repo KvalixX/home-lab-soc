@@ -227,7 +227,5 @@ Le seuil suit les paquets correspondants par IP source avec `type both`, `count 
 
 ## Contact
 
-**Khalil Laknifli** · [GitHub](https://github.com/KvalixX) · [LinkedIn](https://www.linkedin.com/in/)
-
-> Le lien LinkedIn est à remplacer par l’URL du profil souhaité.
+**Khalil Laknifli** · [GitHub](https://github.com/KvalixX) · [LinkedIn](https://www.linkedin.com/in/khalil-laknifli/)
 
