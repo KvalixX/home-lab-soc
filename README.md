@@ -108,6 +108,7 @@ sudo tail -f /opt/zeek/logs/current/conn.log
 
 **Éléments de preuve** — scan → signal Suricata → contexte Zeek :
 
+![État de référence Suricata et Zeek](evidence/screenshots/02-nmap-recon_01-baseline-suricata-zeek.png)
 ![SYN scan Nmap depuis Kali](evidence/screenshots/02-nmap-recon_02-attack-kali-synscan.png)
 ![Alerte Suricata sur la règle personnalisée](evidence/screenshots/02-nmap-recon_03-detection-suricata-custom-rule.png)
 ![Connexions observées dans Zeek](evidence/screenshots/02-nmap-recon_04-detection-zeek-connlog.png)
@@ -140,6 +141,7 @@ sudo tail -f /var/log/suricata/fast.log
 **Éléments de preuve** — application prête → énumération SQLi → télémétrie et lacune signature → upload → FIM :
 
 ![DVWA en place](evidence/screenshots/03-webapp-attack_00-dvwa-setup.png)
+![Découverte de répertoires avec Gobuster](evidence/screenshots/03-webapp-attack_02-attack-kali-gobuster.png)
 ![SQLMap — bases détectées](evidence/screenshots/03-webapp-attack_03-attack-kali-sqlmap-dbs.png)
 ![SQLMap — tables énumérées](evidence/screenshots/03-webapp-attack_04-attack-kali-sqlmap-tables.png)
 ![SQLMap — dump et mots de passe testés](evidence/screenshots/03-webapp-attack_05-attack-kali-sqlmap-dump-cracked.png)
