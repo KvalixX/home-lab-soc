@@ -37,7 +37,7 @@ Ce dépôt documente un home lab SOC de trois machines conçu pour suivre une ac
 
 Les scénarios et captures constituent un portfolio orienté analyste SOC : génération d’IOC, validation de télémétrie, qualification des alertes et identification des angles morts. Les essais sont prévus pour le réseau de laboratoire autorisé uniquement.
 
-> **État de ce checkout :** les captures se trouvent dans `evidence/screenshots/` (16 fichiers). Les répertoires `screenshots/01-ssh-bruteforce/`, `screenshots/02-nmap-recon/`, `screenshots/03-webapp-attack/` ainsi que `rules/wazuh-local-rules.xml` et `rules/suricata-local.rules` ne sont pas présents dans la copie examinée. Les blocs de règles ci-dessous sont donc des exemples de référence à valider, pas une copie garantie des règles déployées.
+> **État de ce checkout :** les captures se trouvent dans `evidence/screenshots/` (18 fichiers). Les répertoires `screenshots/01-ssh-bruteforce/`, `screenshots/02-nmap-recon/` et `screenshots/03-webapp-attack/` ne sont pas présents dans la copie examinée.
 
 ## Architecture du lab
 
@@ -156,35 +156,44 @@ sudo tail -f /var/log/suricata/fast.log
 
 ## Règles de détection personnalisées
 
-Les règles annoncées sont **Wazuh `100100`** pour les échecs SSH répétés et **Suricata `9000001`** pour le scan de ports. Le dépôt local consulté ne contient pas les fichiers de règles; les exemples ci-dessous illustrent une implémentation plausible et doivent être comparés aux règles réellement déployées avant usage.
+Les règles locales **Wazuh `100100`** et **Suricata `9000001`** documentées ci-dessous sont celles présentes dans `rules/`.
 
 ### Wazuh — règle locale `100100`
 
-Exemple de corrélation de plusieurs événements correspondant à la règle Wazuh `5716` (échec d’authentification SSH dans certaines versions/configurations). Vérifier l’ID parent dans les alertes de votre installation :
+La règle `100001` élève au niveau 5 les événements `5716` dont l’adresse source est `1.1.1.1`. La règle `100100` élève au niveau 10 après cinq événements `5760` en 60 secondes provenant de la même adresse source, et les associe à MITRE ATT&CK `T1110`.
 
 ```xml
-<group name="local,ssh,authentication,">
-  <rule id="100100" level="10" frequency="5" timeframe="120">
-    <if_matched_sid>5716</if_matched_sid>
-    <description>Multiple SSH authentication failures in a short time window</description>
+<group name="local,syslog,sshd,">
+  <rule id="100001" level="5">
+    <if_sid>5716</if_sid>
+    <srcip>1.1.1.1</srcip>
+    <description>sshd: authentication failed from IP 1.1.1.1.</description>
+    <group>authentication_failed,pci_dss_10.2.4,pci_dss_10.2.5,</group>
+  </rule>
+
+    <rule id="100100" level="10" frequency="5" timeframe="60">
+    <if_matched_sid>5760</if_matched_sid>
+    <same_source_ip />
+    <description>SSH Brute Force detected in home lab - 5+ failed logins in 60s from same source</description>
     <mitre>
-      <id>T1110.001</id>
+      <id>T1110</id>
     </mitre>
+    <group>authentication_failures,pci_dss_10.2.4,pci_dss_10.2.5,</group>
   </rule>
 </group>
 ```
 
-La règle agrège les événements correspondants dans une fenêtre de 120 secondes et élève la sévérité après cinq occurrences. Valider le comportement de fréquence, les champs décodés, les éventuelles exceptions et la syntaxe avec la version Wazuh utilisée.
+La règle `100100` corrèle les événements `5760` dans une fenêtre de 60 secondes et exige la même IP source. La règle `100001` est une correspondance sur l’IP source littérale `1.1.1.1`.
 
 ### Suricata — règle locale `9000001`
 
-Exemple d’alerte sur un volume de paquets SYN vers le réseau protégé. Adapter `HOME_NET`, le seuil et le flux de capture à la topologie réelle :
+Cette règle alerte sur les paquets TCP SYN destinés à `10.0.2.15`, tous ports de destination confondus, lorsque le seuil configuré est atteint pour une adresse source :
 
 ```suricata
-alert tcp any any -> $HOME_NET any (msg:"LOCAL TCP SYN scan threshold exceeded"; flags:S; flow:stateless; detection_filter:track by_src, count 20, seconds 5; classtype:attempted-recon; sid:9000001; rev:1;)
+alert tcp any any -> 10.0.2.15 any (msg:"CUSTOM Possible TCP Port Scan Detected - Home Lab"; flags:S; threshold: type both, track by_src, count 20, seconds 10; classtype:attempted-recon; sid:9000001; rev:1;)
 ```
 
-Ce seuil est un indicateur de reconnaissance, pas une preuve d’intention malveillante. Tester aussi les scans lents, les clients légitimes bavards et la visibilité effective du trafic avant de traiter l’alerte comme IOC fiable.
+Le seuil suit les paquets correspondants par IP source avec `type both`, `count 20` et `seconds 10`; Suricata limite ainsi les alertes à une par intervalle de 10 secondes une fois au moins 20 correspondances observées. L’action `alert` signale le trafic, sans le bloquer.
 
 ## Leçons apprises et difficultés
 
