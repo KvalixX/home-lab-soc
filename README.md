@@ -95,6 +95,26 @@ Tested techniques span **Initial Access**, **Persistence**, **Privilege Escalati
 
 See the full technique-by-technique matrix—distinguishing **observed activity**, **confirmed detections**, **available telemetry**, and **documented gaps**—in [docs/mitre-attack-coverage.md](docs/mitre-attack-coverage.md).
 
+## SOC Dashboard & Detection Highlights
+
+Selected highlights from the 38 evidence screenshots across Wazuh, Suricata, and Zeek (full evidence sets remain linked inside each scenario report):
+
+### 1. Wazuh Alert View — Custom Rule `100100` (Scenario 01)
+![Wazuh Custom Rule 100100 Alert](evidence/screenshots/01-ssh-bruteforce_03-detection-wazuh-alert.png)
+*Wazuh Dashboard Document Details alert view showing a level-10 alert from custom rule `100100` (`5+ failed logins in 60s from same source`), mapped to MITRE ATT&CK `T1110` with correlated `previous_output` SSH failures.*
+
+### 2. Suricata Custom Threshold Rule `9000001` — Nmap SYN Scan (Scenario 02)
+![Suricata Custom Rule 9000001 Alert](evidence/screenshots/02-nmap-recon_03-detection-suricata-custom-rule.png)
+*Suricata `eve.json` alert stream firing custom signature `9000001` (`CUSTOM Possible TCP Port Scan Detected - Home Lab`) during the full TCP SYN scan.*
+
+### 3. Zeek `http.log` Native SQLi Tagging — DVWA SQLMap (Scenario 03)
+![Zeek HTTP URI_SQLI Tagging](evidence/screenshots/03-webapp-attack_06-detection-zeek-http-sqli-tag.png)
+*Zeek `http.log` automatically tagging SQLMap injection requests with `HTTP::URI_SQLI` in an attack where Suricata produced zero SQLi signatures.*
+
+### 4. Zeek `dns.log` — Unusual Query Volume and Patterns (Scenario 07)
+![Zeek DNS Tunneling Volume](evidence/screenshots/07-dns-tunneling_05-detection-zeek-dns-log-volume.png)
+*Zeek `dns.log` showing unusual DNS query volume (`140` queries) and patterns, including rotation across `MX`, `TXT`, and `CNAME` record types and high-entropy `dnscat.*` subdomains.*
+
 ## Skills Demonstrated
 
 - **SOC Alert Triage & Correlation:** Correlating SIEM alerts with `/var/log/auth.log`, `ss -tnp`, and Zeek protocol logs (`jq`/`grep`) while filtering out unrelated background noise (`sid:2022973`, `sid:2221036`).
@@ -107,7 +127,7 @@ See the full technique-by-technique matrix—distinguishing **observed activity*
 - **Investigation Reports:** [`docs/scenarios/`](docs/scenarios/) — [01](docs/scenarios/01-ssh-bruteforce.md) · [02](docs/scenarios/02-nmap-recon.md) · [03](docs/scenarios/03-webapp-attack.md) · [04](docs/scenarios/04-privesc-persistence.md) · [05](docs/scenarios/05-lateral-movement-smb.md) · [06](docs/scenarios/06-c2-simulation.md) · [07](docs/scenarios/07-dns-tunneling.md)
 - **MITRE ATT&CK Matrix:** [docs/mitre-attack-coverage.md](docs/mitre-attack-coverage.md)
 - **Custom Rules:** [Wazuh (`100100`)](rules/wazuh-local-rules.xml) · [Suricata (`9000001`)](rules/suricata-local.rules)
-- **Evidence Screenshots:** [`evidence/screenshots/`](evidence/screenshots/) (38 PNG files; confidentiality review pending manual verification)
+- **Evidence Screenshots:** [`evidence/screenshots/`](evidence/screenshots/) (38 PNG files)
 
 ## Future Improvements
 
